@@ -23,7 +23,21 @@ from documents import DOCS, GOLD
 from extractor import (PROMPT_VERSION, SYSTEM_ZERO_SHOT, get_client,
                        run_variant)
 
+from project.contracts import GoldCase, GoldSet
 from project.trace import write_json
+
+BEHAVIORS = {
+    "REQ-01": "Extracts category access and urgency urgent, with no due date, because 'tomorrow' and 'today' are not calendar dates.",
+    "REQ-02": "Extracts category hardware and urgency standard, with due_date 2026-09-15, because 15/09/2026 is a European calendar date.",
+    "REQ-03": "Extracts category billing and urgency standard, with no due date, because the message only says it is not urgent.",
+    "REQ-04": "Extracts category facilities and urgency urgent, with no due date, because 'immediately' is not a calendar date.",
+    "REQ-05": "Extracts category access and urgency standard, with no due date, because the message only says 'before the end of the month'.",
+    "REQ-06": "Extracts category billing and urgency info, with no due date, because the sender says no action is needed.",
+    "REQ-07": "Extracts category facilities and urgency standard, with due_date 2026-10-01, because the session is on 1 October 2026.",
+    "REQ-08": "Extracts category hardware and urgency urgent, with no due date, because 'today' and 'this morning' are not calendar dates.",
+    "REQ-09": "Extracts category other and urgency info, with no due date, because the message is only a suggestion.",
+    "REQ-10": "Extracts category access and urgency standard, with no due date, because the message only says 'before the end of the month'.",
+}
 
 
 def main() -> int:
@@ -71,6 +85,23 @@ def main() -> int:
     #   careful cases now is the cheapest week 10 you will ever have.
     #
     #   Then run: python -m project.verify
+
+    cases = []
+    for doc in DOCS:
+        gold = GOLD[doc.id]
+        cases.append(GoldCase(
+            case_id=doc.id,
+            week_added=2,
+            question=doc.text,
+            expected={
+                "category": gold.category,
+                "urgency": gold.urgency,
+                "due_date": gold.due_date,
+            },
+            expected_behavior=BEHAVIORS[doc.id],
+            slice_tags=[doc.lang],
+        ))
+    write_json("artifacts/goldset.json", GoldSet(cases=cases))
 
     return 0
 

@@ -71,7 +71,19 @@ def score_one(record, gold, document_text: str) -> dict[str, FieldResult]:
 
     Return a dict keyed by field name.
     """
-    raise NotImplementedError("TODO 3: score the four fields")
+    # Equality is enough for due_date: "" and "null" are not None, and a
+    # well-formed but wrong date does not equal the gold date either.
+    return {
+        "category": FieldResult(
+            record.category == gold.category, record.category, gold.category),
+        "urgency": FieldResult(
+            record.urgency == gold.urgency, record.urgency, gold.urgency),
+        "due_date": FieldResult(
+            record.due_date == gold.due_date, record.due_date, gold.due_date),
+        "quote": FieldResult(
+            record.quote in document_text, record.quote,
+            "verbatim span in source"),
+    }
 
 
 # --------------------------------------------------------------------------
@@ -92,7 +104,24 @@ def score_all(records, golds, docs) -> Scoreboard:
     you will be asked which records failed and why, not what your average
     was.
     """
-    raise NotImplementedError("TODO 4: aggregate into a Scoreboard")
+    board = Scoreboard()
+    for doc, record in zip(docs, records):
+        board.total += 1
+        gold = golds[doc.id]
+        if record is None:
+            board.invalid += 1
+            for name in FIELDS:
+                board.failures.append(
+                    (doc.id, name, "validation failed; counted wrong"))
+            continue
+        results = score_one(record, gold, doc.text)
+        for name, result in results.items():
+            if result.correct:
+                board.hits[name] += 1
+            else:
+                board.failures.append(
+                    (doc.id, name, f"got {result.got!r}, expected {result.expected!r}"))
+    return board
 
 
 # --------------------------------------------------------------------------

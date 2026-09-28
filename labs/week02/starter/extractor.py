@@ -49,6 +49,7 @@ class ServiceRequest(BaseModel):
     category: Literal["access", "hardware", "billing", "facilities", "other"]
     urgency: Literal["urgent", "standard", "info"]
 
+    
     # TODO 1a: due_date. Give it a type that can hold a date or nothing,
     #          and a Field(description=...) stating the convention. The
     #          description is sent to the model, so it is prompt engineering
@@ -56,24 +57,48 @@ class ServiceRequest(BaseModel):
     # TODO 1b: quote. A string, with a description that says "verbatim" in
     #          words a model will act on. Consider a max_length.
 
+    due_date: str | None = Field(
+        default=None,
+        description="ISO 8601 date, YYYY-MM-DD, when the message states a "
+                    "calendar date in any format or language. Dates written "
+                    "DD/MM/YYYY are European. Use null when the message "
+                    "states no date, or only a relative expression such as "
+                    "'as soon as possible' or 'before the end of the month'.",
+    )
+    quote: str = Field(
+        max_length=200,
+        description="A span copied from the message exactly, character for "
+                    "character, that supports the urgency decision. Do not "
+                    "translate it, do not shorten it, and do not tidy the "
+                    "punctuation. It must appear in the message as written.",
+    )
+
 
 # --------------------------------------------------------------------------
 # TODO 2. Build the messages.
 # --------------------------------------------------------------------------
 
 SYSTEM_ZERO_SHOT = """\
-TODO 2a: write the system prompt.
+You extract one structured record from a message sent to the help desk of a Luxembourg commune. Messages arrive in English, French, or German. Keep the same record shape in every language.
 
-It has to state, in words a model will follow:
-  - what the job is
-  - that messages arrive in English, French, or German
-  - the allowed values for category and for urgency
-  - the due_date convention, including what counts as "no date"
-  - that quote must be copied character for character, not translated
+category, exactly one of:
+  access      accounts, passwords, permissions, shared mailboxes, portal login
+  hardware    a physical device or a server that is broken or missing
+  billing     an invoice, a charge, a payment, or a supplier reference
+  facilities  the building itself: doors, heating, windows, lifts
+  other       anything that fits none of the above, including suggestions
 
-Write the conventions here even though they are also in the schema. The
-schema constrains the shape of the answer. The prompt is what tells the
-model how to decide. Neither one does the other's job.
+urgency, exactly one of:
+  urgent      someone is blocked now, or there is a safety or security risk
+  standard    it needs doing, and a normal turnaround is acceptable
+  info        no action is being requested
+
+due_date:
+  YYYY-MM-DD when the message states a calendar date. Dates written DD/MM/YYYY are European: 15/09/2026 is 2026-09-15. A month name in French or German is a stated date.
+  null when the message states no date, or only a relative expression such as "as soon as possible", "before the end of the month", or "today". Do not invent a calendar date from a relative expression.
+
+quote:
+  Copy a span from the message, character for character, that supports the urgency decision. Do not translate it, paraphrase it, or shorten it.
 """
 
 
@@ -89,7 +114,10 @@ def build_messages(system: str, document_text: str) -> list[dict]:
     instruction and the data are in the same place, a document that contains
     an instruction is indistinguishable from your instruction.
     """
-    raise NotImplementedError("TODO 2b: return the two messages")
+    return [
+        {"role": "system", "content": system},
+        {"role": "user", "content": document_text},
+    ]
 
 
 # --------------------------------------------------------------------------

@@ -61,7 +61,32 @@ def few_shot_block(n: int = 4) -> str:
     stop copying verbatim, and the field that scored perfectly zero-shot
     will get worse. Look at the recording if you want to see that happen.
     """
-    raise NotImplementedError("TODO 5: build the example block")
+    # Four held-out examples. Each one is meant to move one field.
+    # EX-02: facilities, not hardware; "immediate" is not a date. French.
+    # EX-04: "next week" is not a date; urgency info.
+    # EX-05: a written month name is a real date. French.
+    # EX-01: no calendar date, and not urgent because the person is not blocked.
+    chosen = {
+        "EX-02": "L'ascenseur du batiment administratif est bloque entre le rez et le premier avec une personne a l'interieur.",
+        "EX-04": "For information only: the new intranet search will be switched on next week.",
+        "EX-05": "Nous avons recu deux fois la meme facture pour l'entretien des espaces verts, reference 2026-0417.",
+        "EX-01": "The badge reader at the side entrance rejects my card since the system update.",
+    }
+    by_id = {doc.id: (doc, gold) for doc, gold in EXAMPLE_POOL}
+    lines = ["Examples. Follow these exactly, including the quote style."]
+    for ex_id, quote in list(chosen.items())[:n]:
+        doc, gold = by_id[ex_id]
+        if quote not in doc.text:
+            raise ValueError(f"{ex_id} quote is not verbatim")
+        record = {
+            "category": gold.category,
+            "urgency": gold.urgency,
+            "due_date": gold.due_date,
+            "quote": quote,
+        }
+        lines.append(f"\nMessage: {doc.text}")
+        lines.append("Record: " + json.dumps(record, ensure_ascii=False))
+    return "\n".join(lines)
 
 
 SYSTEM_FEW_SHOT = SYSTEM_ZERO_SHOT + "\n"   # + few_shot_block(), once written
