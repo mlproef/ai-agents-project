@@ -1,0 +1,44 @@
+{
+  "model": "qwen3:4b-instruct",
+  "router_hits": 19,
+  "total": 24,
+  "unambiguous": [
+    17,
+    20
+  ],
+  "per_route": {
+    "request": [
+      5,
+      7
+    ],
+    "info": [
+      5,
+      5
+    ],
+    "status": [
+      4,
+      4
+    ],
+    "complaint": [
+      3,
+      4
+    ],
+    "other": [
+      2,
+      4
+    ]
+  },
+  "confusion": {
+    "request->complaint": 2,
+    "complaint->other": 1,
+    "other->info": 2
+  },
+  "policy_fired": {
+    "evidence": 1,
+    "confidence": 2
+  },
+  "evidence_ok": 23,
+  "monolith_tokens": 9498,
+  "router_tokens": 14191,
+  "routing_call_tokens": 8951
+}

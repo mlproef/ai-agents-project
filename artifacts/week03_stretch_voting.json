@@ -1,0 +1,18 @@
+{
+  "model": "qwen3:4b-instruct",
+  "k": 3,
+  "temperature": 0.7,
+  "hits": 20,
+  "total": 24,
+  "unambiguous": [
+    17,
+    20
+  ],
+  "disagreed": [],
+  "ambiguous": [
+    "Q-13",
+    "Q-16",
+    "Q-18",
+    "Q-24"
+  ]
+}
