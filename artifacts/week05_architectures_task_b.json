@@ -1,0 +1,91 @@
+{
+  "rows": [
+    {
+      "architecture": "A baseline",
+      "green": false,
+      "tool_calls": 2,
+      "tokens": 1285,
+      "seconds": 9.7
+    },
+    {
+      "architecture": "B planner",
+      "green": false,
+      "plan_ok": true,
+      "plan_problems": [],
+      "applied": "applied",
+      "verdict": null,
+      "verdict_reason": null,
+      "fix": "discounts.py: return 0.20 if is_off_peak(booking.start_hour) else 0.0 -> return OFF_PEAK_RATE if is_off_peak(booking.start_hour) else 0.0",
+      "tokens": 4128,
+      "seconds": 39.3
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": false,
+      "raised": "UnexpectedModelBehavior",
+      "applied": "not attempted",
+      "fix": null,
+      "verdict": null,
+      "tokens": 0,
+      "seconds": 23.0
+    },
+    {
+      "architecture": "A baseline",
+      "green": false,
+      "tool_calls": 8,
+      "tokens": 5863,
+      "seconds": 48.0
+    },
+    {
+      "architecture": "B planner",
+      "green": false,
+      "plan_ok": true,
+      "plan_problems": [],
+      "applied": "applied",
+      "verdict": null,
+      "verdict_reason": null,
+      "fix": "pricing.py: if booking.start_hour > 20: -> if booking.start_hour >= 20:",
+      "tokens": 1826,
+      "seconds": 20.6
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": false,
+      "plan_ok": true,
+      "plan_problems": [],
+      "applied": "not attempted",
+      "verdict": "reject",
+      "verdict_reason": "Replaces hardcoded rate with a constant, altering behavior.",
+      "fix": "discounts.py: return 0.20 if is_off_peak(booking.start_hour) else 0.0 -> return OFF_PEAK_RATE if is_off_peak(booking.start_hour) else 0.0",
+      "tokens": 2502,
+      "seconds": 35.2
+    },
+    {
+      "architecture": "A baseline",
+      "green": false,
+      "tool_calls": 2,
+      "tokens": 1063,
+      "seconds": 13.6
+    },
+    {
+      "architecture": "B planner",
+      "green": false,
+      "raised": "UnexpectedModelBehavior",
+      "applied": "not attempted",
+      "fix": null,
+      "verdict": null,
+      "tokens": 0,
+      "seconds": 34.7
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": false,
+      "raised": "PlanRefused",
+      "applied": "not attempted",
+      "fix": null,
+      "verdict": null,
+      "tokens": 0,
+      "seconds": 27.5
+    }
+  ]
+}

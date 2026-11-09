@@ -1,0 +1,93 @@
+{
+  "rows": [
+    {
+      "architecture": "A baseline",
+      "green": false,
+      "tool_calls": 0,
+      "tokens": 0,
+      "seconds": 18.6
+    },
+    {
+      "architecture": "B planner",
+      "green": false,
+      "raised": "UnexpectedModelBehavior",
+      "applied": "not attempted",
+      "fix": null,
+      "verdict": null,
+      "tokens": 0,
+      "seconds": 16.8
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": false,
+      "plan_ok": true,
+      "plan_problems": [],
+      "applied": "not attempted",
+      "verdict": "reject",
+      "verdict_reason": "Introduces a special case without fixing the comparison logic.",
+      "fix": "discounts.py: return 0.20 if is_off_peak(booking.start_hour) else 0.0 -> return 0.20 if is_off_peak(booking.start_hour) or booking.start_hour == OFF_PEAK_FROM_HOUR else 0.0",
+      "tokens": 2848,
+      "seconds": 28.3
+    },
+    {
+      "architecture": "A baseline",
+      "green": false,
+      "tool_calls": 0,
+      "tokens": 0,
+      "seconds": 34.9
+    },
+    {
+      "architecture": "B planner",
+      "green": true,
+      "plan_ok": true,
+      "plan_problems": [],
+      "applied": "applied",
+      "verdict": null,
+      "verdict_reason": null,
+      "fix": "discounts.py: return 0.20 if is_off_peak(booking.start_hour) else 0.0 -> return 0.20 if is_off_peak(booking.start_hour) or booking.start_hour == OFF_PEAK_FROM_HOUR else 0.0",
+      "tokens": 2631,
+      "seconds": 28.0
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": false,
+      "plan_ok": true,
+      "plan_problems": [],
+      "applied": "not attempted",
+      "verdict": "reject",
+      "verdict_reason": "Changes the threshold without fixing the logic.",
+      "fix": "booking.py: start_hour: int = 10 -> start_hour: int = 20",
+      "tokens": 3118,
+      "seconds": 31.9
+    },
+    {
+      "architecture": "A baseline",
+      "green": false,
+      "tool_calls": 2,
+      "tokens": 1126,
+      "seconds": 9.4
+    },
+    {
+      "architecture": "B planner",
+      "green": true,
+      "plan_ok": true,
+      "plan_problems": [],
+      "applied": "applied",
+      "verdict": null,
+      "verdict_reason": null,
+      "fix": "discounts.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
+      "tokens": 2839,
+      "seconds": 33.0
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": false,
+      "raised": "UnexpectedModelBehavior",
+      "applied": "not attempted",
+      "fix": null,
+      "verdict": null,
+      "tokens": 0,
+      "seconds": 31.7
+    }
+  ]
+}
