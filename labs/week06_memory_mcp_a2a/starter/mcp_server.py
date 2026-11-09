@@ -65,14 +65,13 @@ def remember(subject: str, kind: str, fact: str) -> str:
 
 @app.tool()
 def recall(subject: str, query: str, k: int = 3) -> list[str]:
-    """Return at most k remembered facts about this one resident.
+    """Return at most k passages from the commune corpus.
 
-    Returns a list of fact texts, the closest matches first. An empty list
-    means nothing this resident has overlaps the query. It does not mean
-    the store failed or that the resident has no facts at all.
+    Returns passage texts, the closest first. The subject argument stays
+    because the signature did not change. It does not select one resident's
+    facts. An empty list means the index returned nothing.
 
-    Do not use this to read another resident's facts, and do not raise k to
-    dump the whole store.
+    Do not raise k to dump the corpus.
     """
     return MemoryStore.load().search(subject, query, k)
 

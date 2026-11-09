@@ -18,11 +18,27 @@ from __future__ import annotations
 
 import json
 import secrets
+import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
 DEFAULT_PATH = Path("artifacts/memory_store.json")
+_CORPUS_INDEX = None
+
+
+def _corpus_index():
+    """The week 7 dense index, built once per process."""
+    global _CORPUS_INDEX
+    if _CORPUS_INDEX is None:
+        week07 = Path(__file__).resolve().parents[2] / "week07" / "starter"
+        if str(week07) not in sys.path:
+            sys.path.insert(0, str(week07))
+        from chunking import load_chunks
+        from retrieval import DenseIndex
+        _CORPUS_INDEX = DenseIndex(
+            load_chunks(size=600, overlap=80), name="s600")
+    return _CORPUS_INDEX
 
 
 @dataclass
@@ -85,30 +101,17 @@ class MemoryStore:
     # ----------------------------------------------------------------
 
     def search(self, subject: str, query: str, k: int = 3) -> list[str]:
-        """TODO 2. Return at most k remembered facts about ONE subject.
+        """Return at most k passages from the commune corpus.
 
-        Scope to the subject BEFORE you score anything. That is not an
-        optimization, it is the boundary that stops one resident's memory
-        leaking into another's conversation, and it belongs here rather than
-        in a sentence asking the model not to do it.
-
-        Keyword overlap is fine. Week 7 replaces the body of this method
-        with embeddings and the signature does not change, so keep the
-        matching inside this one method.
-
-        Then answer, at the checkpoint: what does k cost you in tokens per
-        call, and what happens when the store holds four hundred facts?
+        The signature is the week 6 one. `subject` stays an argument and is
+        not a filter: these passages are shared documents, not one
+        resident's facts. Matching is the week 7 dense index at chunk size
+        600 and overlap 80.
         """
-        own = [fact for fact in self.facts if fact.subject == subject]
-        words = {word for word in query.lower().split() if word}
-        scored: list[tuple[int, str]] = []
-        for fact in own:
-            haystack = set(f"{fact.kind} {fact.text}".lower().split())
-            overlap = len(words & haystack)
-            if overlap:
-                scored.append((overlap, fact.text))
-        scored.sort(key=lambda item: item[0], reverse=True)
-        return [text for _, text in scored[:max(k, 0)]]
+        del subject  # the signature stays; the corpus is not per resident
+        index = _corpus_index()
+        found = index.search(query, k=max(k, 0))
+        return [chunk.text for chunk in found]
 
     # ----------------------------------------------------------------
     # TODO 3. Forgetting, which is not optional.
