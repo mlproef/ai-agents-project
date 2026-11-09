@@ -12,6 +12,7 @@ can safely re-check.
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 
 from memory import MemoryStore
@@ -116,29 +117,32 @@ def forget(handle: str) -> bool:
 
 @app.tool()
 def open_case(subject: str) -> str:
-    """Open a case for one resident and return its handle.
+    """Open a case for one resident and return its handle and token.
 
-    Returns a handle such as case- plus random hex. Later calls pass that
-    handle back as an ordinary argument. The server does not remember who
-    the caller was.
+    Returns a JSON object with two fields. handle is case- plus random hex.
+    token is a separate random key. Later calls pass both back as ordinary
+    arguments. The server does not remember who the caller was, and the
+    handle alone does not authorize a read.
 
     Do not use this to store a fact. Use remember for that. A call that
-    opens a case always returns a handle, never an empty result.
+    opens a case always returns both fields, never an empty result.
     """
-    return MemoryStore.load().open_case(subject)
+    handle, token = MemoryStore.load().open_case(subject)
+    return json.dumps({"handle": handle, "token": token})
 
 
 @app.tool()
-def case_subject(handle: str) -> str:
-    """Return the resident a case handle names.
+def case_subject(handle: str, token: str) -> str:
+    """Return the resident a case handle names, if the token matches.
 
-    Returns the resident's name. An empty string means this handle is not
-    in the store. It does not mean the server lost a session.
+    Returns the resident's name. An empty string means the handle is not
+    in the store or the token does not match. It does not mean the server
+    lost a session. Holding the handle is not enough.
 
     Do not use this with a fact handle from remember, and do not use it to
     list every open case.
     """
-    return MemoryStore.load().subject_of(handle) or ""
+    return MemoryStore.load().subject_of(handle, token) or ""
 
 
 if __name__ == "__main__":

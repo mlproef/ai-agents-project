@@ -10,6 +10,7 @@ Three things happen here and the third is the one to watch.
 from __future__ import annotations
 
 import asyncio
+import json
 
 from mcp.client import Client
 
@@ -52,14 +53,21 @@ async def main() -> int:
         names = [tool.name for tool in catalog.tools]
     print("catalog:", ", ".join(names))
 
-    case_handle = text_of(await call(8000, "open_case", subject=SUBJECT))
+    opened = json.loads(text_of(await call(8000, "open_case", subject=SUBJECT)))
+    case_handle = opened["handle"]
+    case_token = opened["token"]
     fact_handle = text_of(await call(
         8000, "remember", subject=SUBJECT, kind="language",
         fact="prefers German"))
     print("open_case on 8000:", case_handle)
+    print("token on 8000:", case_token)
     print("remember on 8000:", fact_handle)
 
-    who = text_of(await call(8001, "case_subject", handle=case_handle))
+    refused = text_of(await call(
+        8001, "case_subject", handle=case_handle, token="wrong-token"))
+    who = text_of(await call(
+        8001, "case_subject", handle=case_handle, token=case_token))
+    print("case on 8001 with a wrong token:", repr(refused))
     recalled = await call(8001, "recall", subject=who, query="German")
     found = getattr(recalled, "content", None)
     if isinstance(found, list):

@@ -45,7 +45,7 @@ class MemoryStore:
 
     path: Path = DEFAULT_PATH
     facts: list[Fact] = field(default_factory=list)
-    cases: dict[str, str] = field(default_factory=dict)
+    cases: dict[str, dict[str, str]] = field(default_factory=dict)
 
     # ----------------------------------------------------------------
     # TODO 1. Writing, and the handle it returns.
@@ -136,15 +136,30 @@ class MemoryStore:
     # The handle, which is block 2's subject
     # ----------------------------------------------------------------
 
-    def open_case(self, subject: str) -> str:
-        """Mint an explicit handle for a piece of ongoing state."""
-        handle = f"case-{secrets.token_hex(6)}"
-        self.cases[handle] = subject
-        self.save()
-        return handle
+    def open_case(self, subject: str) -> tuple[str, str]:
+        """Mint a case handle and a separate token.
 
-    def subject_of(self, handle: str) -> str | None:
-        return self.cases.get(handle)
+        The handle is the address. The token is the key. Later reads must
+        present both, because the handle on its own is not authorization.
+        """
+        handle = f"case-{secrets.token_hex(6)}"
+        token = secrets.token_hex(6)
+        self.cases[handle] = {"subject": subject, "token": token}
+        self.save()
+        return handle, token
+
+    def subject_of(self, handle: str, token: str) -> str | None:
+        """Return the resident only when the token matches the stored one."""
+        case = self.cases.get(handle)
+        if not isinstance(case, dict):
+            return None
+        stored = case.get("token")
+        subject = case.get("subject")
+        if not isinstance(stored, str) or not isinstance(subject, str):
+            return None
+        if len(stored) != len(token) or not secrets.compare_digest(stored, token):
+            return None
+        return subject
 
     # ----------------------------------------------------------------
     # Persistence
