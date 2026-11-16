@@ -612,6 +612,8 @@ What hardening actually bought:
 
 Failed fell from 5 to 1. The one that stayed failed is `empty`. WRONG stayed 0. Correct rose by one, and that one is `flaky`: the first call raised `ServerError` and the second returned the real fee, 60 EUR. Timeout, rate limit, and server error did not become correct. Search fell through to `keyword_fallback` (`fallback x4`) and fees stopped as `degraded x3`. Drift and malformed stayed degraded, and fees on those two rows is one attempt, because validation raised `ContractDrift` and `is_retryable` refused it.
 
+What this harness cannot simulate is one shared outage. A rule is `tool:kind@rate` with no wildcard, so a dead service that stops search and fees together has to be written as two separate rules.
+
 ### 3. The empty result
 
 An empty result is not an error. My pipeline treats it as a successful call that did not answer, because the tool returned `[]` and nothing was raised. `gather` does not keep that as a passage. It sets `degraded` and `missing` to `handbook passage`, and `draft` writes `Missing: handbook passage.` Treating `[]` as a found passage is how a pipeline answers from nothing.
@@ -620,7 +622,9 @@ An empty result is not an error. My pipeline treats it as a successful call that
 
 Gated step: `submit`. The others are not gated because `gather` and `price` only read, and `draft` only writes a sentence into the state. A bad read can be refused at the gate. A submit cannot be undone.
 
-An unanswered approval after the timeout: not measured. No timer is in the gate. A run that nobody resumes stays paused, and nothing is submitted. When the timeout is built, that is the result I will keep: treat it as reject. That protects the resident, because a case is not filed while nobody has looked at the arguments.
+An unanswered approval after the timeout is a reject. The deadline in the lab is 2 seconds, so the proof finishes in one sitting. On 2026-11-16, case `RB-2026-0042`, two processes: at 0.39 seconds `timeout` left the run paused and submitted nothing. At 2.96 seconds the timer resumed it as reject, `by` was `timer`, `submitted` stayed false, the fee stayed 60 EUR a year, and the only side effect was `WROTE_ABOVE_INTERRUPT`. There was no `SUBMITTED` line. The event was `gate:reject:timer`. That protects the resident, because a case is not filed while nobody has looked at the arguments.
+
+The same reject is in the trace. One run, seed 42, fault `search:timeout@1.0`, OpenTelemetry spans in `artifacts/week08_trace.json`, one trace id. Search produced three `retry` spans, each a `ToolTimeout`. Then `fallback` was `keyword_fallback`. Then `gate` was `reject` by `timer`, and `submitted` stayed false.
 
 The approval payload carries the action `submit_case`, the case id, the exact arguments (`topic` and `fee`), the evidence passages, `degraded`, and `missing`. It deliberately does not carry the draft sentence.
 
@@ -638,5 +642,4 @@ A write, a message, or a payment above the interrupt happens twice, and the chec
 
 ### Deferred
 
-The timeout on an unanswered approval is not implemented, so I have not shown that a timer fires. The trace that shows a retry, a fallback, and the gate together is not written. `retry.py`, `faults.py`, and the gate are not wired into `app/` yet.
-
+`retry.py`, `faults.py`, and the gate are not wired into `app/` yet.

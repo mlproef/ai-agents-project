@@ -1,0 +1,57 @@
+{
+  "spans": [
+    {
+      "name": "retry",
+      "trace_id": "0cc598a75cfabc24b32656d00ad3ebe1",
+      "status": "ERROR",
+      "attributes": {
+        "tool": "search",
+        "attempt": 1,
+        "error": "ToolTimeout"
+      }
+    },
+    {
+      "name": "retry",
+      "trace_id": "0cc598a75cfabc24b32656d00ad3ebe1",
+      "status": "ERROR",
+      "attributes": {
+        "tool": "search",
+        "attempt": 2,
+        "error": "ToolTimeout"
+      }
+    },
+    {
+      "name": "retry",
+      "trace_id": "0cc598a75cfabc24b32656d00ad3ebe1",
+      "status": "ERROR",
+      "attributes": {
+        "tool": "search",
+        "attempt": 3,
+        "error": "ToolTimeout"
+      }
+    },
+    {
+      "name": "fallback",
+      "trace_id": "0cc598a75cfabc24b32656d00ad3ebe1",
+      "status": "OK",
+      "attributes": {
+        "tool": "keyword_fallback"
+      }
+    },
+    {
+      "name": "gate",
+      "trace_id": "0cc598a75cfabc24b32656d00ad3ebe1",
+      "status": "OK",
+      "attributes": {
+        "verdict": "reject",
+        "by": "timer"
+      }
+    },
+    {
+      "name": "run",
+      "trace_id": "0cc598a75cfabc24b32656d00ad3ebe1",
+      "status": "UNSET",
+      "attributes": {}
+    }
+  ]
+}

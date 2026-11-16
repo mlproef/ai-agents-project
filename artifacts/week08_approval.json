@@ -1,7 +1,7 @@
 {
   "case_id": "RB-2026-0042",
   "verdict": "reject",
-  "by": "a.muller",
+  "by": "timer",
   "submitted": false,
   "decision": "reject",
   "arguments": {
@@ -14,6 +14,7 @@
   "events": [
     "search:ok:x1",
     "fees:ok:x1",
-    "gate:reject:a.muller"
-  ]
+    "gate:reject:timer"
+  ],
+  "timer_fired": true
 }

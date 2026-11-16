@@ -7,12 +7,15 @@ confidence.
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from typing import Annotated, TypedDict
 
 from faults import ContractDrift, FaultPlan
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
+from opentelemetry import trace
+from opentelemetry.trace import StatusCode
 from retry import StepPolicy, call_with_policy
 
 import tools
@@ -155,9 +158,18 @@ def submit(state: CaseState) -> dict:
         "evidence": state.get("passages", []),
         "degraded": state.get("degraded", False),
         "missing": sorted(set(state.get("missing", []))),
+        # Written at the pause. Resume re-executes this node, so a clock
+        # read after interrupt() would be the answer time, not the ask.
+        "paused_at": datetime.now(timezone.utc).isoformat(),
     })
 
     verdict = decision.get("verdict")
+    by = decision.get("by", "?")
+    recorded = verdict if verdict in ("approve", "edit") else "reject"
+    with trace.get_tracer("week08").start_as_current_span("gate") as span:
+        span.set_attribute("verdict", recorded)
+        span.set_attribute("by", by)
+        span.set_status(StatusCode.OK)
     if verdict == "approve":
         return {"submitted": True, "decision": "approve",
                 "side_effects": wrote + [f"SUBMITTED {state['case_id']}"],
