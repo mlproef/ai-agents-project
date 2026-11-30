@@ -33,7 +33,6 @@ pass-through you chose is a design. One you skipped is a stub.
 
 from __future__ import annotations
 
-import asyncio
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -73,7 +72,7 @@ planner = Agent(
 
 def make_plan(question: str) -> Plan:
     """The week 5 planner, flat, with the help desk's tools instead of files."""
-    result = asyncio.run(planner.run(question))
+    result = planner.run_sync(question)
     return result.output
 
 

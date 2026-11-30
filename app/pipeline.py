@@ -93,6 +93,7 @@ def _mcp_functions() -> list[Any]:
 
 STAGES: list[tuple[str, int, Any]] = [
     ("extract", 2, lambda: [extractor.extract]),
+    ("route", 3, lambda: [router.classify, router.apply_policy]),
     ("agent", 4, lambda: [agent.run_task]),
     ("plan", 5, lambda: [agents.make_plan, agents.validate_plan,
                          agents.review]),
@@ -317,10 +318,18 @@ def _text(run: _Run, text: str, subject: str,
         run.notes["route_forced"] = True
         return _dispatch(run, route, text, facts)
 
-    # The router is not shipped. An unforced request takes the answer path.
-    run.notes["route"] = "info"
+    with run.rec.step("model", "router.classify") as s:
+        if not _mark(s, router.classify, 3):
+            run.models.add(_model_of(router.classify, SMALL.name))
+        decision, meta = router.classify(run.client, text)
+        s.tokens(meta.get("prompt_tokens"), meta.get("completion_tokens"))
+    with run.rec.step("check", "router.apply_policy") as s:
+        _mark(s, router.apply_policy, 3)
+        routed = router.apply_policy(decision, text)
+        s.detail(route=routed.applied_route, policy_fired=routed.policy_fired)
+    run.notes["route"] = routed.applied_route
     run.notes["route_forced"] = False
-    return _dispatch(run, "info", text, facts)
+    return _dispatch(run, routed.applied_route, text, facts)
 
 
 def _dispatch(run: _Run, route: str, text: str,
@@ -361,6 +370,8 @@ def _image(run: _Run, text: str, image: Path) -> tuple[str, Outcome]:
         _mark(s, checks.code_triage, 9)
         may_skip, why = checks.code_triage(fields, report)
         s.detail(may_skip=may_skip, reason=why)
+    # A fired check returns may_skip False. The week 8 gate then decides.
+    # Model confidence never does.
     if may_skip:
         return f"Posted automatically: {why}", "ok"
 

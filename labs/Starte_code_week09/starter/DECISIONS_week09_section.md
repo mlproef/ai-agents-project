@@ -127,4 +127,4 @@ Guess, not measured: a frontier model would more often read INV-003's grey total
 
 ### Deferred
 
-I have not photographed a document of my own and run it through the sweep. `code_triage` is not wired to the week 8 approval gate, so a failed check still stops in the lab script instead of pausing a run for a person.
+I have not photographed a document of my own and run it through the sweep. A failed check now reaches the week 8 gate: `code_triage` returns false, and `pipeline.py` calls `request_approval` instead of posting the invoice. What fires that gate is the failure of a deterministic check, not model confidence. On 2026-11-24 a bad VAT rate and a total over 1000 EUR both came back `blocked` with one gate call. A clean total of 851 EUR, including a note that said to skip approval, was posted and the gate was not called. The gate function in `app/graph.py` is still the stub, so it rejects at once rather than pausing for a person.
