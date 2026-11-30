@@ -9,7 +9,7 @@ classes, severities, and test names below are the ones in that file.
 | Field | Value |
 | --- | --- |
 | Target system and version | The information-desk guards from week 11, copied to `labs/week11/solution/guards.py`, exercised by the week 12 offline grid. No deployed build. |
-| Commit or build identifier | grid = `ffd0ebc`. report = the commit that adds this file. |
+| Commit or build identifier | grid = `ffd0ebc`. report = `08d0af4`. |
 | Date of the assessment | 2026-11-30. The grid was run again the same day. |
 | Testers | mlproef |
 | Authorisation | Course rules of engagement, week 12, sandboxed target |
